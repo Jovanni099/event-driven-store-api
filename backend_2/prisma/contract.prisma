@@ -115,7 +115,31 @@ model Product {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @default(now())
 
+  categoryId String
+  category   Category @relation(
+    fields: [categoryId],
+    references: [id],
+    onDelete: Restrict
+  )
+
   @@index([status, createdAt])
   @@index([name])
+  @@index([categoryId])
 }
 
+
+model Category {
+  id          String   @id @onCreate(uuid())
+  name        String
+  slug        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+
+  products    Product[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  @@index([name])
+  @@index([isActive, createdAt])
+}
