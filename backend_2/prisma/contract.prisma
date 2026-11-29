@@ -1,145 +1,60 @@
 // use prisma-8
-
-enum OrderStatus {
-  PENDING
-  CONFIRMED
-  PROCESSING
-  SHIPPED
-  DELIVERED
-  CANCELLED
-}
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 
 model Order {
-  id String @id @onCreate(uuid())
-  orderNumber     String?     @unique
+  id                   String                 @id(map: "Order_pkey")
+  createdAt            DateTime(precision: 6) @default(now())
+  customerEmail        String
+  productName          String?
+  quantity             Int?
+  customerName         String?
+  customerPhone        String?
+  notes                String?
+  orderNumber          String?                @unique(map: "Order_orderNumber_key")
+  status               String                 @default("PENDING")
+  subtotalAmount       Int?
+  totalAmount          Int?
+  updatedAt            DateTime(precision: 6) @default(now())
+  currency             String
+  discountAmount       Int
+  shippingAmount       Int
+  version              Int
+  orderItems           OrderItem[]
+  orderStatusHistories OrderStatusHistory[]
 
-  customerEmail   String
-  customerName    String?
-  customerPhone   String?
-
-  status          OrderStatus @default(PENDING)
-
-  // Денежные суммы в минимальных единицах валюты
-  subtotalAmount  Int?
-  shippingAmount Int    
-  discountAmount Int  
-  totalAmount     Int?
-  currency        String
-
-  // Старые поля временно сохраняем
-  // до переноса существующих заказов в OrderItem
-  productName     String?
-  quantity        Int?
-
-  notes           String?
-
-  items           OrderItem[]
-  statusHistory   OrderStatusHistory[]
-
-  version         Int   
-
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @default(now())
-
-  @@index([customerEmail, createdAt])
-  @@index([status, createdAt])
-  @@index([createdAt])
+  @@index([createdAt], name: "Order_createdAt_idx")
+  @@index([customerEmail, createdAt], name: "Order_customerEmail_createdAt_idx")
+  @@index([status, createdAt], name: "Order_status_createdAt_idx")
+  @@check(expression: sql`(status = ANY (ARRAY['PENDING'::text, 'CONFIRMED'::text, 'PROCESSING'::text, 'SHIPPED'::text, 'DELIVERED'::text, 'CANCELLED'::text]))`, map: "Order_status_check_90625984")
 }
 
 model OrderItem {
-  id String @id @onCreate(uuid())
-  orderId     String
-
-  // Ссылка на товар каталога.
-  // FK добавим, когда согласуем модель Product.
-  productId   String?
-  product     Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
-  productName String
-  sku         String?
-
-  quantity    Int
-
-  // Nullable для переноса старых заказов,
-  // у которых историческая цена неизвестна.
-  unitPrice   Int?
+  id          String                 @id(map: "OrderItem_pkey")
+  createdAt   DateTime(precision: 6) @default(now())
   lineTotal   Int?
+  orderId     String
+  productId   String?
+  productName String
+  quantity    Int
+  sku         String?
+  unitPrice   Int?
+  order       Order                  @relation(fields: [orderId], references: [id], onDelete: Restrict, map: "OrderItem_orderId_fkey")
 
-  createdAt   DateTime @default(now())
-
-  order       Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
-
-  @@index([orderId])
-  @@index([productId])
+  @@index([orderId], name: "OrderItem_orderId_idx")
+  @@index([productId], name: "OrderItem_productId_idx")
 }
 
 model OrderStatusHistory {
-  id String @id @onCreate(uuid())
-  orderId     String
+  id         String                 @id(map: "OrderStatusHistory_pkey")
+  changedAt  DateTime(precision: 6) @default(now())
+  fromStatus String?
+  orderId    String
+  reason     String?
+  toStatus   String
+  order      Order                  @relation(fields: [orderId], references: [id], onDelete: Restrict, map: "OrderStatusHistory_orderId_fkey")
 
-  fromStatus  OrderStatus?
-  toStatus    OrderStatus
-
-  reason      String?
-  changedAt   DateTime    @default(now())
-
-  order       Order       @relation(fields: [orderId], references: [id], onDelete: Restrict)
-
-  @@index([orderId, changedAt])
-}
-
-enum ProductStatus {
-  DRAFT
-  PENDING_REVIEW
-  ACTIVE
-  INACTIVE
-  DISCONTINUED
-  ARCHIVED
-}
-
-model Product {
-  id String @id @onCreate(uuid())
-  name        String
-  slug        String        @unique
-  description String?
-  imageUrl    String?
-  sku         String?       @unique
-
-  // Цена в минимальных единицах валюты
-  price       Int
-
-  stock       Int           @default(0)
-  status      ProductStatus @default(DRAFT)
-
-  orderItems  OrderItem[]
-
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @default(now())
-
-  categoryId String
-  category   Category @relation(
-    fields: [categoryId],
-    references: [id],
-    onDelete: Restrict
-  )
-
-  @@index([status, createdAt])
-  @@index([name])
-  @@index([categoryId])
-}
-
-
-model Category {
-  id          String   @id @onCreate(uuid())
-  name        String
-  slug        String   @unique
-  description String?
-  isActive    Boolean  @default(true)
-
-  products    Product[]
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now())
-
-  @@index([name])
-  @@index([isActive, createdAt])
+  @@index([orderId, changedAt], name: "OrderStatusHistory_orderId_changedAt_idx")
+  @@index([orderId], name: "OrderStatusHistory_orderId_idx")
+  @@check(expression: sql`("fromStatus" = ANY (ARRAY['PENDING'::text, 'CONFIRMED'::text, 'PROCESSING'::text, 'SHIPPED'::text, 'DELIVERED'::text, 'CANCELLED'::text]))`, map: "OrderStatusHistory_fromStatus_check_2e0eb1b3")
+  @@check(expression: sql`("toStatus" = ANY (ARRAY['PENDING'::text, 'CONFIRMED'::text, 'PROCESSING'::text, 'SHIPPED'::text, 'DELIVERED'::text, 'CANCELLED'::text]))`, map: "OrderStatusHistory_toStatus_check_b4a330f1")
 }
