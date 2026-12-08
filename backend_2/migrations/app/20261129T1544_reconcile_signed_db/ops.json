@@ -1,0 +1,48 @@
+[
+  {
+    "id": "reconcile.status_check_constraints",
+    "label": "Ensure order status check constraints exist",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [
+      {
+        "description": "Order and OrderStatusHistory tables exist",
+        "sql": "\n            SELECT\n              to_regclass('\"public\".\"Order\"') IS NOT NULL\n              AND to_regclass('\"public\".\"OrderStatusHistory\"') IS NOT NULL\n              AS \"result\"\n          "
+      }
+    ],
+    "execute": [
+      {
+        "description": "Recreate Order status check",
+        "sql": "\n            ALTER TABLE \"public\".\"Order\"\n            DROP CONSTRAINT IF EXISTS \"Order_status_check_90625984\"\n          "
+      },
+      {
+        "description": "Add Order status check",
+        "sql": "\n            ALTER TABLE \"public\".\"Order\"\n            ADD CONSTRAINT \"Order_status_check_90625984\"\n            CHECK (\"status\" = ANY (ARRAY[\n              'PENDING'::text,\n              'CONFIRMED'::text,\n              'PROCESSING'::text,\n              'SHIPPED'::text,\n              'DELIVERED'::text,\n              'CANCELLED'::text\n            ]))\n          "
+      },
+      {
+        "description": "Recreate OrderStatusHistory fromStatus check",
+        "sql": "\n            ALTER TABLE \"public\".\"OrderStatusHistory\"\n            DROP CONSTRAINT IF EXISTS \"OrderStatusHistory_fromStatus_check_2e0eb1b3\"\n          "
+      },
+      {
+        "description": "Add OrderStatusHistory fromStatus check",
+        "sql": "\n            ALTER TABLE \"public\".\"OrderStatusHistory\"\n            ADD CONSTRAINT \"OrderStatusHistory_fromStatus_check_2e0eb1b3\"\n            CHECK (\"fromStatus\" = ANY (ARRAY[\n              'PENDING'::text,\n              'CONFIRMED'::text,\n              'PROCESSING'::text,\n              'SHIPPED'::text,\n              'DELIVERED'::text,\n              'CANCELLED'::text\n            ]))\n          "
+      },
+      {
+        "description": "Recreate OrderStatusHistory toStatus check",
+        "sql": "\n            ALTER TABLE \"public\".\"OrderStatusHistory\"\n            DROP CONSTRAINT IF EXISTS \"OrderStatusHistory_toStatus_check_b4a330f1\"\n          "
+      },
+      {
+        "description": "Add OrderStatusHistory toStatus check",
+        "sql": "\n            ALTER TABLE \"public\".\"OrderStatusHistory\"\n            ADD CONSTRAINT \"OrderStatusHistory_toStatus_check_b4a330f1\"\n            CHECK (\"toStatus\" = ANY (ARRAY[\n              'PENDING'::text,\n              'CONFIRMED'::text,\n              'PROCESSING'::text,\n              'SHIPPED'::text,\n              'DELIVERED'::text,\n              'CANCELLED'::text\n            ]))\n          "
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "All three status checks exist and are validated",
+        "sql": "\n            SELECT\n              EXISTS (\n                SELECT 1 FROM pg_constraint\n                WHERE conname = 'Order_status_check_90625984'\n                  AND conrelid = '\"public\".\"Order\"'::regclass\n                  AND contype = 'c'\n                  AND convalidated\n              )\n              AND EXISTS (\n                SELECT 1 FROM pg_constraint\n                WHERE conname = 'OrderStatusHistory_fromStatus_check_2e0eb1b3'\n                  AND conrelid = '\"public\".\"OrderStatusHistory\"'::regclass\n                  AND contype = 'c'\n                  AND convalidated\n              )\n              AND EXISTS (\n                SELECT 1 FROM pg_constraint\n                WHERE conname = 'OrderStatusHistory_toStatus_check_b4a330f1'\n                  AND conrelid = '\"public\".\"OrderStatusHistory\"'::regclass\n                  AND contype = 'c'\n                  AND convalidated\n              )\n              AS \"result\"\n          "
+      }
+    ]
+  }
+]
