@@ -1,0 +1,22 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
+import { db } from '../prisma/db.js';
+import { CreateCategoryDto } from './dto/create-category.dto.js';
+import { UpdateCategoryDto } from './dto/update-category.dto.js';
+
+@Injectable()
+export class CategoriesService {
+  // POST /categories
+  async createCategory(dto: CreateCategoryDto) {
+    return db.orm.public.Category.create({
+      name: dto.name,
+      slug: dto.slug,
+      description: dto.description,
+      isActive: dto.isActive ?? true,
+    });
+  }
+}
