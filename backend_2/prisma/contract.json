@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
     "Category": {
       "model": "Category",
@@ -1148,26 +1148,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "OrderItem_productId_idx_5858600a"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "productId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "OrderItem"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Product"
-                  }
-                },
-                {
-                  "index": {
                     "name": "OrderItem_orderId_idx_d284871b"
                   },
                   "onDelete": "restrict",
@@ -1184,6 +1164,26 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Order"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "OrderItem_productId_idx_5858600a"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "productId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "OrderItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Product"
                   }
                 }
               ],
@@ -1479,12 +1479,12 @@
               "uniques": [
                 {
                   "columns": [
-                    "slug"
+                    "sku"
                   ]
                 },
                 {
                   "columns": [
-                    "sku"
+                    "slug"
                   ]
                 }
               ]
@@ -1519,10 +1519,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "5c1a066632f7ae5faf57e8ed70e982587044477b061ff3386073fdae2e161ed2"
+    "storageHash": "8f3f089edb87f18992da620784407ec5a91a17ceffa59fd3e4b32121a4714c4c"
   },
   "execution": {
-    "executionHash": "280c8576693759917773520fe9c0e86235eaf2684f5d9931dcbb9dffe82082e3",
+    "executionHash": "51a4f170ea00c3a5f3e71adc4a89e6c14c0884422039d73099dca9bcf6005a87",
     "mutations": {
       "defaults": [
         {
@@ -1583,34 +1583,28 @@
       ]
     }
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {
