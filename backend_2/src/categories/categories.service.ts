@@ -24,4 +24,15 @@ export class CategoriesService {
   async findAllCategories() {
     return db.orm.public.Category.all();
   }
+
+  // GET /categories/:id
+  async findCategoryById(id: string) {
+    const category = await db.orm.public.Category.whereUnique({ id }).first();
+
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+
+    return category;
+  }
 }
