@@ -19,4 +19,9 @@ export class CategoriesService {
       isActive: dto.isActive ?? true,
     });
   }
+
+  // GET /categories
+  async findAllCategories() {
+    return db.orm.public.Category.all();
+  }
 }

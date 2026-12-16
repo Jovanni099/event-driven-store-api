@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CategoriesService } from './categories.service.js';
 
@@ -9,5 +9,11 @@ export class CategoriesController {
   @Post()
   createCategory(@Body() dto: CreateCategoryDto) {
     return this.categoriesService.createCategory(dto);
+  }
+
+  // GET /categories
+  @Get()
+  findAllCategories() {
+    return this.categoriesService.findAllCategories();
   }
 }
