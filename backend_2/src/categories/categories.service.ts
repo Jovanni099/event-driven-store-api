@@ -35,4 +35,15 @@ export class CategoriesService {
 
     return category;
   }
+
+  // PATCH /categories/:id
+  async updateCategory(id: string, dto: UpdateCategoryDto) {
+    const category = await db.orm.public.Category.where({ id }).update(dto);
+
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+
+    return category;
+  }
 }

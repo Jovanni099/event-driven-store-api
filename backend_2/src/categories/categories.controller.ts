@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
+import { UpdateCategoryDto } from './dto/update-category.dto.js';
 import { CategoriesService } from './categories.service.js';
 
 @Controller('categories')
@@ -21,5 +22,11 @@ export class CategoriesController {
   @Get(':id')
   findCategoryById(@Param('id') id: string) {
     return this.categoriesService.findCategoryById(id);
+  }
+
+  // PATCH /categories/:id
+  @Patch(':id')
+  updateCategory(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
+    return this.categoriesService.updateCategory(id, dto);
   }
 }
