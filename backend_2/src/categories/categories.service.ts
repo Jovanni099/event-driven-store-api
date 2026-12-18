@@ -46,4 +46,30 @@ export class CategoriesService {
 
     return category;
   }
+
+  // DELETE /categories/:id
+  async deleteCategory(id: string) {
+    const category = await db.orm.public.Category.where({ id }).update({
+      isActive: false,
+    });
+
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+
+    return category;
+  }
+
+  // PATCH /categories/:id/restore
+  async restoreCategory(id: string) {
+    const category = await db.orm.public.Category.where({ id }).update({
+      isActive: true,
+    });
+
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+
+    return category;
+  }
 }
