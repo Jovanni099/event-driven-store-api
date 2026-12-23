@@ -8,6 +8,7 @@ export class ProductsService {
     return db.orm.public.Product.create({
       name: dto.name,
       slug: dto.slug,
+      categoryId: dto.categoryId,
       description: dto.description,
       imageUrl: dto.imageUrl,
       sku: dto.sku,

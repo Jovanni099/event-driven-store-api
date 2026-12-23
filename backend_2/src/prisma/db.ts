@@ -12,9 +12,20 @@ Object.assign(globalThis, { Temporal });
 
 const contract = contractFromJson<Contract>(contractJson);
 
+// export const db = postgres({
+//   contract,
+//   url: process.env.DATABASE_URL!,
+// });
+
+import { Pool } from 'pg';
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
 export const db = postgres({
   contract,
-  url: process.env.DATABASE_URL!,
+  pg: pool,
 });
 
 // import { config } from 'dotenv';

@@ -23,6 +23,9 @@ export class CreateProductDto {
   @IsString()
   slug: string;
 
+  @IsString()
+  categoryId: string;
+
   @IsOptional()
   @IsString()
   description?: string;

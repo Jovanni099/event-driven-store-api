@@ -5,9 +5,11 @@ import { ValidationPipe } from '@nestjs/common';
 import { db } from './prisma/db.js';
 
 async function bootstrap() {
-  await db.connect({
-    url: process.env.DATABASE_URL!,
-  });
+  // await db.connect({
+  //   url: process.env.DATABASE_URL!,
+  // });
+
+  await db.connect();
 
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
