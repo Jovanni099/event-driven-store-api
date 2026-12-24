@@ -3,9 +3,27 @@ import { EmailService } from '../email/email.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { db } from '../prisma/db.js';
 
+const ORDER_STATUS_TRANSITIONS = {
+  PENDING: ['CONFIRMED', 'CANCELLED'],
+  CONFIRMED: ['PROCESSING', 'CANCELLED'],
+  PROCESSING: ['SHIPPED'],
+  SHIPPED: ['DELIVERED'],
+  DELIVERED: [],
+  CANCELLED: [],
+} as const;
+
 @Injectable()
 export class OrdersService {
   constructor(private readonly emailService: EmailService) {}
+
+  canTransitionOrderStatus(
+    currentStatus: keyof typeof ORDER_STATUS_TRANSITIONS,
+    nextStatus: string,
+  ): boolean {
+    return (
+      ORDER_STATUS_TRANSITIONS[currentStatus] as readonly string[]
+    ).includes(nextStatus);
+  }
 
   async createOrder(dto: CreateOrderDto) {
     const order = await db.orm.public.Order.create({
